@@ -160,10 +160,10 @@ It is tried again every minute. If this keeps happening after an update, go back
 done
 log "database ready"
 
-# 4. nginx + uWSGI. One uWSGI process serves 4 requests at a time; every process holds its own
-# copy of the app, so small services get one and larger ones up to four.
+# 4. nginx + uWSGI. Every process holds its own copy of the app (about 170 MB more each) and
+# serves 4 requests at a time: one process below 1.8 GB, two above. UWSGI_PROCESSES overrides it.
 if [ -z "${UWSGI_PROCESSES:-}" ]; then
-  UWSGI_PROCESSES=$(( (mb - 100) / 800 )); [ $UWSGI_PROCESSES -lt 1 ] && UWSGI_PROCESSES=1; [ $UWSGI_PROCESSES -gt 4 ] && UWSGI_PROCESSES=4
+  if [ "$mb" -lt 1800 ]; then UWSGI_PROCESSES=1; else UWSGI_PROCESSES=2; fi
 fi
 # Uploads are read into memory, several copies at once: the largest one follows the memory.
 max_upload="${MAX_UPLOAD_MB:-$(( (mb - 300) / 6 ))}"
