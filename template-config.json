@@ -1,0 +1,162 @@
+{
+  "buckets": {},
+  "services": {
+    "9135c7f6-09cd-4534-ad8b-e3a270ea3ff5": {
+      "icon": "https://raw.githubusercontent.com/two-workspaces/label-studio-server/main/icon.svg",
+      "name": "Label Studio",
+      "build": {
+        "dockerfilePath": "Dockerfile"
+      },
+      "source": {
+        "repo": "https://github.com/two-workspaces/label-studio-server",
+        "rootDirectory": null
+      },
+      "deploy": {
+        "healthcheckPath": "/health",
+        "requiredMountPath": "/label-studio/data",
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "volumeMounts": {
+        "00fa51f6-e857-4dfa-8f2f-1f2f6145717e": {
+          "mountPath": "/label-studio/data"
+        }
+      },
+      "networking": {
+        "serviceDomains": {
+          "<hasDomain>:8080": {
+            "port": 8080
+          }
+        },
+        "tcpProxies": {}
+      },
+      "variables": {
+        "PORT": {
+          "defaultValue": "8080",
+          "description": "Web port. Keep it in sync with the public domain.",
+          "isOptional": false
+        },
+        "RAILWAY_HEALTHCHECK_TIMEOUT_SEC": {
+          "defaultValue": "900",
+          "description": "The first start creates the database (one to three minutes).",
+          "isOptional": false
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "30",
+          "description": "Lets running requests finish on a redeploy.",
+          "isOptional": false
+        },
+        "LABEL_STUDIO_HOST": {
+          "defaultValue": "https://${{RAILWAY_PUBLIC_DOMAIN}}",
+          "description": "The address people open, without a path. Change it when you add your own domain.",
+          "isOptional": false
+        },
+        "LABEL_STUDIO_USERNAME": {
+          "defaultValue": "admin@example.com",
+          "description": "Owner's email, used to sign in. Read once, on the first start: set your own before deploying.",
+          "isOptional": false
+        },
+        "LABEL_STUDIO_PASSWORD": {
+          "defaultValue": "${{secret(24, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Owner's password (12 characters or more). Change it here and redeploy to set a new one.",
+          "isOptional": false
+        },
+        "SECRET_KEY": {
+          "defaultValue": "${{secret(64, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Signs sign-in cookies and API tokens. A new value signs everybody out.",
+          "isOptional": false
+        },
+        "LABEL_STUDIO_DISABLE_SIGNUP_WITHOUT_LINK": {
+          "defaultValue": "true",
+          "description": "Only people with the invitation link can create an account. false opens sign-up to anyone.",
+          "isOptional": false
+        },
+        "COLLECT_ANALYTICS": {
+          "defaultValue": "false",
+          "description": "Usage analytics sent to HumanSignal. Upstream's default is on; off here.",
+          "isOptional": false
+        },
+        "POSTGRE_HOST": {
+          "defaultValue": "${{Postgres.RAILWAY_PRIVATE_DOMAIN}}",
+          "description": "Database host on the private network.",
+          "isOptional": false
+        },
+        "POSTGRE_PORT": {
+          "defaultValue": "5432",
+          "description": "Database port.",
+          "isOptional": false
+        },
+        "POSTGRE_USER": {
+          "defaultValue": "${{Postgres.POSTGRES_USER}}",
+          "description": "Database user.",
+          "isOptional": false
+        },
+        "POSTGRE_PASSWORD": {
+          "defaultValue": "${{Postgres.POSTGRES_PASSWORD}}",
+          "description": "Database password.",
+          "isOptional": false
+        },
+        "POSTGRE_NAME": {
+          "defaultValue": "${{Postgres.POSTGRES_DB}}",
+          "description": "Database name.",
+          "isOptional": false
+        }
+      }
+    },
+    "a55bbadd-d379-4794-9be2-f3593fa39e27": {
+      "icon": "https://devicons.railway.com/i/postgresql.svg",
+      "name": "Postgres",
+      "build": {},
+      "deploy": {
+        "requiredMountPath": "/var/lib/postgresql/data",
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10,
+        "startCommand": "/bin/sh -c 'm=$(cat /sys/fs/cgroup/memory.max 2>/dev/null); case \"$m\" in \"\"|max) m=8000000000;; esac; sb=$((m / 1048576 / 8)); [ $sb -gt 128 ] && sb=128; [ $sb -lt 32 ] && sb=32; exec docker-entrypoint.sh postgres -c shared_buffers=${sb}MB -c tcp_keepalives_idle=60 -c tcp_keepalives_interval=10 -c tcp_keepalives_count=3'"
+      },
+      "source": {
+        "image": "postgres:17.12-alpine"
+      },
+      "networking": {
+        "serviceDomains": {},
+        "tcpProxies": {}
+      },
+      "volumeMounts": {
+        "ca1f196b-3c61-4087-8431-e9bff3a7d8e9": {
+          "mountPath": "/var/lib/postgresql/data"
+        }
+      },
+      "variables": {
+        "POSTGRES_USER": {
+          "defaultValue": "postgres",
+          "description": "Private database user.",
+          "isOptional": false
+        },
+        "POSTGRES_PASSWORD": {
+          "defaultValue": "${{secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Database password, generated at deploy.",
+          "isOptional": false
+        },
+        "POSTGRES_DB": {
+          "defaultValue": "labelstudio",
+          "description": "Database created on the first start.",
+          "isOptional": false
+        },
+        "PGDATA": {
+          "defaultValue": "/var/lib/postgresql/data/pgdata",
+          "description": "Data directory: a folder inside the volume (the volume root holds lost+found).",
+          "isOptional": false
+        },
+        "DATABASE_URL": {
+          "defaultValue": "postgresql://${{POSTGRES_USER}}:${{POSTGRES_PASSWORD}}@${{RAILWAY_PRIVATE_DOMAIN}}:5432/${{POSTGRES_DB}}",
+          "description": "Connection string on the private network, for your own tools.",
+          "isOptional": false
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "60",
+          "description": "Lets Postgres shut down cleanly on a redeploy.",
+          "isOptional": false
+        }
+      }
+    }
+  }
+}

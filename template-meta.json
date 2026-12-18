@@ -1,0 +1,7 @@
+{
+  "name": "Label Studio",
+  "short_name": "Label Studio Server",
+  "description": "Open-source data labeling for images, text, audio, video and time series",
+  "category": "AI/ML",
+  "image": "https://raw.githubusercontent.com/two-workspaces/label-studio-server/main/icon.svg"
+}
