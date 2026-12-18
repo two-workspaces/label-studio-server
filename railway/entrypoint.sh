@@ -165,9 +165,11 @@ log "database ready"
 if [ -z "${UWSGI_PROCESSES:-}" ]; then
   if [ "$mb" -lt 1800 ]; then UWSGI_PROCESSES=1; else UWSGI_PROCESSES=2; fi
 fi
-# Uploads are read into memory, several copies at once: the largest one follows the memory.
-max_upload="${MAX_UPLOAD_MB:-$(( (mb - 300) / 6 ))}"
-[ "$max_upload" -lt 25 ] && max_upload=25; [ "$max_upload" -gt 200 ] && max_upload=200
+# Label Studio reads an upload into memory about three times over: the largest one follows the
+# memory, so that two at once still fit (20 MB at 0.5 GB, 102 MB at 1 GB, 200 MB from 1.6 GB).
+max_upload="${MAX_UPLOAD_MB:-$(( (mb - 340) / 6 ))}"
+[[ "$max_upload" =~ ^[0-9]+$ ]] || max_upload=20
+[ "$max_upload" -lt 20 ] && max_upload=20; [ "$max_upload" -gt 200 ] && max_upload=200
 # A worker that kept a lot of memory after a big job is replaced once it is idle.
 rss=$(( mb * 8 / 10 )); [ $rss -gt 1024 ] && rss=1024
 export UWSGI_PROCESSES UWSGI_WORKER_RELOAD_ON_RSS="${UWSGI_WORKER_RELOAD_ON_RSS:-$rss}"
