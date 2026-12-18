@@ -144,7 +144,7 @@ Fix the variable on this service and redeploy."
   fi
   if [ $rc -eq 0 ]; then
     [ "$detail" = ok ] || log "$detail"
-    log "updating the database (a first install takes a minute or two)"
+    log "checking the database (a first install takes a minute or two)"
     if job "$PY" /label-studio/label_studio/manage.py locked_migrate --no-input --verbosity 0 \
        && job "$PY" "$R/seed.py"; then
       break
@@ -169,7 +169,7 @@ fi
 max_upload="${MAX_UPLOAD_MB:-$(( (mb - 300) / 6 ))}"
 [ "$max_upload" -lt 25 ] && max_upload=25; [ "$max_upload" -gt 200 ] && max_upload=200
 # A worker that kept a lot of memory after a big job is replaced once it is idle.
-rss=$(( mb * 6 / 10 )); [ $rss -gt 1024 ] && rss=1024
+rss=$(( mb * 8 / 10 )); [ $rss -gt 1024 ] && rss=1024
 export UWSGI_PROCESSES UWSGI_WORKER_RELOAD_ON_RSS="${UWSGI_WORKER_RELOAD_ON_RSS:-$rss}"
 export UWSGI_WORKER_MAX_LIFETIME="${UWSGI_WORKER_MAX_LIFETIME:-86400}" UWSGI_WORKER_HARAKIRI="${UWSGI_WORKER_HARAKIRI:-600}"
 export APP_WEBSERVER=uwsgi
