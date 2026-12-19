@@ -4,5 +4,6 @@
   "description": "Open-source data labeling for images, text, audio, video and time series",
   "category": "AI/ML",
   "image": "https://raw.githubusercontent.com/two-workspaces/label-studio-server/main/icon.svg",
-  "id": "83670c2a-b5c2-4a3a-9da7-d03a3f9d43d5"
+  "id": "83670c2a-b5c2-4a3a-9da7-d03a3f9d43d5",
+  "published": true
 }
